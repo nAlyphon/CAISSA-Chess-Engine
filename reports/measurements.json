@@ -1,0 +1,592 @@
+{
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "AMD Ryzen 7 7735HS with Radeon Graphics",
+    "compiler": "MSVC 19.51.36252, x64, /O2 /Ob2",
+    "configuration": "CMake Release",
+    "search_threads": 1
+  },
+  "benchmarks": {
+    "start-perft5": {
+      "samples": [
+        {
+          "nodes": 4865609,
+          "seconds": 0.305383
+        },
+        {
+          "nodes": 4865609,
+          "seconds": 0.300219
+        },
+        {
+          "nodes": 4865609,
+          "seconds": 0.300315
+        }
+      ],
+      "median_seconds": 0.300315,
+      "median_nodes_per_second": 16201684.897524266
+    },
+    "kiwipete-perft4": {
+      "samples": [
+        {
+          "nodes": 4085603,
+          "seconds": 0.216122
+        },
+        {
+          "nodes": 4085603,
+          "seconds": 0.216144
+        },
+        {
+          "nodes": 4085603,
+          "seconds": 0.218026
+        }
+      ],
+      "median_seconds": 0.216144,
+      "median_nodes_per_second": 18902227.21889111
+    },
+    "start-search4": {
+      "samples": [
+        {
+          "move": "d2d4",
+          "score": 8,
+          "depth": 4,
+          "nodes": 16047,
+          "tt_probes": 2312,
+          "tt_hits": 902,
+          "cutoffs": 2106,
+          "entropy": 4.31276,
+          "renyi2": 4.30353,
+          "kl": 0.00181237,
+          "seconds": 0.034571,
+          "pv": [
+            "d2d4",
+            "d7d5",
+            "d1d3",
+            "d8d6"
+          ]
+        },
+        {
+          "move": "d2d4",
+          "score": 8,
+          "depth": 4,
+          "nodes": 16047,
+          "tt_probes": 2312,
+          "tt_hits": 902,
+          "cutoffs": 2106,
+          "entropy": 4.31276,
+          "renyi2": 4.30353,
+          "kl": 0.00181237,
+          "seconds": 0.0355738,
+          "pv": [
+            "d2d4",
+            "d7d5",
+            "d1d3",
+            "d8d6"
+          ]
+        },
+        {
+          "move": "d2d4",
+          "score": 8,
+          "depth": 4,
+          "nodes": 16047,
+          "tt_probes": 2312,
+          "tt_hits": 902,
+          "cutoffs": 2106,
+          "entropy": 4.31276,
+          "renyi2": 4.30353,
+          "kl": 0.00181237,
+          "seconds": 0.0357646,
+          "pv": [
+            "d2d4",
+            "d7d5",
+            "d1d3",
+            "d8d6"
+          ]
+        }
+      ],
+      "median_seconds": 0.0355738,
+      "median_nodes_per_second": 451090.4092337619
+    }
+  },
+  "equal_node_budget": 18000,
+  "ablation": {
+    "positions": {
+      "start": {
+        "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+        "baseline": {
+          "move": "d2d4",
+          "score": 8,
+          "depth": 4,
+          "nodes": 18000,
+          "tt_probes": 2584,
+          "tt_hits": 981,
+          "cutoffs": 2576,
+          "entropy": 4.31276,
+          "renyi2": 4.30353,
+          "kl": 0.00181237,
+          "seconds": 0.0386561,
+          "pv": [
+            "d2d4",
+            "d7d5",
+            "d1d3",
+            "d8d6"
+          ]
+        },
+        "entropy": {
+          "move": "d2d4",
+          "score": 8,
+          "depth": 4,
+          "nodes": 18000,
+          "tt_probes": 2584,
+          "tt_hits": 981,
+          "cutoffs": 2570,
+          "entropy": 4.31276,
+          "renyi2": 4.30353,
+          "kl": 0.00181237,
+          "seconds": 0.0390459,
+          "pv": [
+            "d2d4",
+            "d7d5",
+            "d1d3",
+            "d8d6"
+          ]
+        },
+        "deeper_reference": {
+          "move": "d2d4",
+          "score": 18,
+          "depth": 5,
+          "nodes": 108000,
+          "tt_probes": 19270,
+          "tt_hits": 6082,
+          "cutoffs": 25644,
+          "entropy": 4.31591,
+          "renyi2": 4.31001,
+          "kl": 0.00199948,
+          "seconds": 0.244883,
+          "pv": [
+            "d2d4",
+            "d7d5",
+            "c1f4",
+            "c8f5",
+            "e2e3"
+          ]
+        }
+      },
+      "kiwipete": {
+        "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
+        "baseline": {
+          "move": "a2a3",
+          "score": 0,
+          "depth": 0,
+          "nodes": 18000,
+          "tt_probes": 0,
+          "tt_hits": 0,
+          "cutoffs": 4270,
+          "entropy": 0,
+          "renyi2": 0,
+          "kl": 0,
+          "seconds": 0.0516692,
+          "pv": [
+            "a2a3"
+          ]
+        },
+        "entropy": {
+          "move": "a2a3",
+          "score": 0,
+          "depth": 0,
+          "nodes": 18000,
+          "tt_probes": 0,
+          "tt_hits": 0,
+          "cutoffs": 4270,
+          "entropy": 0,
+          "renyi2": 0,
+          "kl": 0,
+          "seconds": 0.0497654,
+          "pv": [
+            "a2a3"
+          ]
+        },
+        "deeper_reference": {
+          "move": "a2a3",
+          "score": 0,
+          "depth": 0,
+          "nodes": 108000,
+          "tt_probes": 0,
+          "tt_hits": 0,
+          "cutoffs": 28884,
+          "entropy": 0,
+          "renyi2": 0,
+          "kl": 0,
+          "seconds": 0.269679,
+          "pv": [
+            "a2a3"
+          ]
+        }
+      },
+      "rook-endgame": {
+        "fen": "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1",
+        "baseline": {
+          "move": "b4f4",
+          "score": 98,
+          "depth": 4,
+          "nodes": 18000,
+          "tt_probes": 2770,
+          "tt_hits": 946,
+          "cutoffs": 5020,
+          "entropy": 3.35942,
+          "renyi2": 2.91418,
+          "kl": 0.00516435,
+          "seconds": 0.0255613,
+          "pv": [
+            "b4f4",
+            "h4g3",
+            "f4c4",
+            "c7c5"
+          ]
+        },
+        "entropy": {
+          "move": "b4f4",
+          "score": 98,
+          "depth": 4,
+          "nodes": 18000,
+          "tt_probes": 2650,
+          "tt_hits": 879,
+          "cutoffs": 5064,
+          "entropy": 3.35942,
+          "renyi2": 2.91418,
+          "kl": 0.00516435,
+          "seconds": 0.0256471,
+          "pv": [
+            "b4f4",
+            "h4g3",
+            "f4c4",
+            "c7c5"
+          ]
+        },
+        "deeper_reference": {
+          "move": "b4f4",
+          "score": 73,
+          "depth": 6,
+          "nodes": 108000,
+          "tt_probes": 21170,
+          "tt_hits": 7662,
+          "cutoffs": 28692,
+          "entropy": 3.47434,
+          "renyi2": 3.1525,
+          "kl": 0.00237352,
+          "seconds": 0.140027,
+          "pv": [
+            "b4f4",
+            "h4g3",
+            "f4f7",
+            "c7c6",
+            "f7g7",
+            "g3f4"
+          ]
+        }
+      },
+      "castling": {
+        "fen": "r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1",
+        "baseline": {
+          "move": "d2d4",
+          "score": -399,
+          "depth": 1,
+          "nodes": 18000,
+          "tt_probes": 6,
+          "tt_hits": 0,
+          "cutoffs": 3743,
+          "entropy": 1.70773,
+          "renyi2": 1.5808,
+          "kl": 0,
+          "seconds": 0.0435501,
+          "pv": [
+            "d2d4",
+            "b2a1q",
+            "b4a3",
+            "a1d1",
+            "f1d1",
+            "g7h6"
+          ]
+        },
+        "entropy": {
+          "move": "d2d4",
+          "score": -399,
+          "depth": 1,
+          "nodes": 18000,
+          "tt_probes": 6,
+          "tt_hits": 0,
+          "cutoffs": 3743,
+          "entropy": 1.70773,
+          "renyi2": 1.5808,
+          "kl": 0,
+          "seconds": 0.0447906,
+          "pv": [
+            "d2d4",
+            "b2a1q",
+            "b4a3",
+            "a1d1",
+            "f1d1",
+            "g7h6"
+          ]
+        },
+        "deeper_reference": {
+          "move": "c4c5",
+          "score": -451,
+          "depth": 4,
+          "nodes": 108000,
+          "tt_probes": 2323,
+          "tt_hits": 506,
+          "cutoffs": 16681,
+          "entropy": 1.7463,
+          "renyi2": 1.5694,
+          "kl": 0.000149786,
+          "seconds": 0.252859,
+          "pv": [
+            "c4c5",
+            "a3b4",
+            "c5b6",
+            "b2a1q",
+            "d1a1",
+            "b4a4",
+            "b6c7",
+            "a4b5"
+          ]
+        }
+      },
+      "promotion": {
+        "fen": "rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8",
+        "baseline": {
+          "move": "d7c8r",
+          "score": 597,
+          "depth": 2,
+          "nodes": 18000,
+          "tt_probes": 1305,
+          "tt_hits": 44,
+          "cutoffs": 3860,
+          "entropy": 1.0442,
+          "renyi2": 1.01506,
+          "kl": 0,
+          "seconds": 0.0471794,
+          "pv": [
+            "d7c8r",
+            "f2d1",
+            "c8d8",
+            "e7d8",
+            "e1d1"
+          ]
+        },
+        "entropy": {
+          "move": "d7c8r",
+          "score": 597,
+          "depth": 2,
+          "nodes": 18000,
+          "tt_probes": 1337,
+          "tt_hits": 48,
+          "cutoffs": 3854,
+          "entropy": 1.0442,
+          "renyi2": 1.01506,
+          "kl": 0,
+          "seconds": 0.0457899,
+          "pv": [
+            "d7c8r",
+            "f2d1",
+            "c8d8",
+            "e7d8",
+            "e1d1"
+          ]
+        },
+        "deeper_reference": {
+          "move": "d7c8r",
+          "score": 590,
+          "depth": 4,
+          "nodes": 108000,
+          "tt_probes": 6447,
+          "tt_hits": 1831,
+          "cutoffs": 18591,
+          "entropy": 1.04668,
+          "renyi2": 1.01615,
+          "kl": 1.96684e-06,
+          "seconds": 0.278706,
+          "pv": [
+            "d7c8r",
+            "d8c8",
+            "e1f2",
+            "c8g4"
+          ]
+        }
+      },
+      "development": {
+        "fen": "r4rk1/1pp1qppp/p1np1n2/2b1p1B1/2B1P1b1/P1NP1N2/1PP1QPPP/R4RK1 w - - 0 10",
+        "baseline": {
+          "move": "b2b4",
+          "score": 6,
+          "depth": 1,
+          "nodes": 18000,
+          "tt_probes": 4,
+          "tt_hits": 0,
+          "cutoffs": 5507,
+          "entropy": 5.04812,
+          "renyi2": 5.00664,
+          "kl": 0,
+          "seconds": 0.041246,
+          "pv": [
+            "b2b4"
+          ]
+        },
+        "entropy": {
+          "move": "b2b4",
+          "score": 6,
+          "depth": 1,
+          "nodes": 18000,
+          "tt_probes": 4,
+          "tt_hits": 0,
+          "cutoffs": 5507,
+          "entropy": 5.04812,
+          "renyi2": 5.00664,
+          "kl": 0,
+          "seconds": 0.0405968,
+          "pv": [
+            "b2b4"
+          ]
+        },
+        "deeper_reference": {
+          "move": "c3d5",
+          "score": 44,
+          "depth": 2,
+          "nodes": 108000,
+          "tt_probes": 1091,
+          "tt_hits": 126,
+          "cutoffs": 28199,
+          "entropy": 5.02619,
+          "renyi2": 4.96061,
+          "kl": 0.0116746,
+          "seconds": 0.253697,
+          "pv": [
+            "c3d5",
+            "e7d8",
+            "d5f6",
+            "g7f6"
+          ]
+        }
+      },
+      "mate-in-one": {
+        "fen": "7k/5Q2/6K1/8/8/8/8/8 w - - 0 1",
+        "baseline": {
+          "move": "f7g7",
+          "score": 29999,
+          "depth": 1,
+          "nodes": 28,
+          "tt_probes": 0,
+          "tt_hits": 0,
+          "cutoffs": 0,
+          "entropy": 2,
+          "renyi2": 2,
+          "kl": 0,
+          "seconds": 0.00239,
+          "pv": [
+            "f7g7"
+          ]
+        },
+        "entropy": {
+          "move": "f7g7",
+          "score": 29999,
+          "depth": 1,
+          "nodes": 28,
+          "tt_probes": 0,
+          "tt_hits": 0,
+          "cutoffs": 0,
+          "entropy": 2,
+          "renyi2": 2,
+          "kl": 0,
+          "seconds": 0.0027959,
+          "pv": [
+            "f7g7"
+          ]
+        },
+        "deeper_reference": {
+          "move": "f7g7",
+          "score": 29999,
+          "depth": 1,
+          "nodes": 28,
+          "tt_probes": 0,
+          "tt_hits": 0,
+          "cutoffs": 0,
+          "entropy": 2,
+          "renyi2": 2,
+          "kl": 0,
+          "seconds": 0.002366,
+          "pv": [
+            "f7g7"
+          ]
+        }
+      },
+      "en-passant-pin": {
+        "fen": "k7/8/8/r4pPK/8/8/8/8 w - f6 0 2",
+        "baseline": {
+          "move": "g5g6",
+          "score": -479,
+          "depth": 5,
+          "nodes": 18000,
+          "tt_probes": 3172,
+          "tt_hits": 1354,
+          "cutoffs": 3365,
+          "entropy": 1.96904,
+          "renyi2": 1.937,
+          "kl": 0.000713708,
+          "seconds": 0.0184887,
+          "pv": [
+            "g5g6",
+            "a8b7",
+            "h5g5",
+            "b7c6",
+            "g6g7"
+          ]
+        },
+        "entropy": {
+          "move": "g5g6",
+          "score": -479,
+          "depth": 5,
+          "nodes": 18000,
+          "tt_probes": 3156,
+          "tt_hits": 1346,
+          "cutoffs": 3409,
+          "entropy": 1.96904,
+          "renyi2": 1.937,
+          "kl": 0.000713708,
+          "seconds": 0.0174339,
+          "pv": [
+            "g5g6",
+            "a8b7",
+            "h5g5",
+            "b7c6",
+            "g6g7"
+          ]
+        },
+        "deeper_reference": {
+          "move": "g5g6",
+          "score": -485,
+          "depth": 7,
+          "nodes": 108000,
+          "tt_probes": 28752,
+          "tt_hits": 12736,
+          "cutoffs": 29683,
+          "entropy": 1.9496,
+          "renyi2": 1.90883,
+          "kl": 0.00560273,
+          "seconds": 0.105726,
+          "pv": [
+            "g5g6",
+            "f5f4",
+            "h5g4",
+            "a5a6",
+            "g4f5",
+            "f4f3",
+            "g6g7"
+          ]
+        }
+      }
+    },
+    "baseline_only_agreement": 0,
+    "entropy_only_agreement": 0,
+    "exact_paired_p": 1.0
+  }
+}

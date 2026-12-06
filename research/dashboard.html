@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAISSA Search Explorer</title>
+<style>
+:root{color-scheme:dark;font:15px/1.5 system-ui,sans-serif;--line:#474747;--paper:#171717;--muted:#bcbcbc}
+*{box-sizing:border-box}body{margin:0;background:#111;color:#f4f4f4}main{max-width:1120px;padding:36px 22px;margin:auto}
+h1{font-size:clamp(2rem,7vw,4.4rem);line-height:1;letter-spacing:-.07em;margin:0 0 12px}
+h2{font-size:1.15rem;margin:0 0 12px}p{margin:0 0 12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(240px,390px) minmax(0,1fr);gap:20px;margin-top:22px}
+section{padding:16px;background:var(--paper);border:1px solid var(--line);border-radius:8px;min-width:0}
+.board{display:grid;grid-template-columns:repeat(8,1fr);border:1px solid #999;overflow:hidden}
+.square{display:grid;place-items:center;aspect-ratio:1;font-family:"Segoe UI Symbol","DejaVu Sans",serif;font-size:clamp(20px,5vw,39px);line-height:1;background:var(--square);color:#111;position:relative}
+.square.last{outline:2px solid #fff;outline-offset:-3px}
+.axis{letter-spacing:.3em;text-align:center;color:var(--muted);font-size:.77rem}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:16px 0}
+label{display:grid;gap:4px}select,button{padding:6px 9px;border:1px solid var(--line);background:#262626;color:white;border-radius:4px;font:inherit}
+button:disabled{opacity:.45}input[type=checkbox]{accent-color:#e4e4e4}
+.buttons{display:flex;gap:8px;align-items:center;margin-top:12px}.move-line{word-break:break-word}
+code{white-space:normal;overflow-wrap:anywhere;color:#f5f5f5}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:8px 4px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}.scroll{overflow:auto}dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+dt{color:var(--muted)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+summary{cursor:pointer}details,p.small{margin-top:12px;font-size:.85rem}
+@media(max-width:750px){.grid{grid-template-columns:1fr}main{padding:22px 12px}}
+</style>
+</head>
+<body><main>
+<h1>CAISSA Search Explorer</h1>
+<p>Replay recorded principal variations and compare equal-node search runs. Results come from the C++ engine.</p>
+<div class="controls">
+  <label>Position<select id="position"></select></label>
+  <label>Variation<select id="variant"><option value="baseline">Baseline</option><option value="entropy">Entropy</option><option value="deeper_reference">Larger budget</option></select></label>
+  <label><span><input type="checkbox" id="heat"> Square control</span></label>
+</div>
+<div class="grid">
+  <section><h2>Position</h2><div class="board" id="board" role="img"></div>
+    <div class="axis" aria-hidden="true">a b c d e f g h</div>
+    <div class="buttons"><button id="prev">Previous</button><button id="next">Next move</button><output id="step"></output></div>
+    <p class="small"><code id="fen"></code></p>
+  </section>
+  <section>
+    <h2>Candidate comparison</h2>
+    <div class="scroll"><table><thead><tr><th>Mode</th><th>Move</th><th>Score</th><th>Depth</th><th>Nodes</th><th>Entropy</th></tr></thead><tbody id="comparison"></tbody></table></div>
+    <dl id="details"></dl>
+    <p class="move-line">Principal variation <code id="pv"></code></p>
+    <details><summary>Legal moves at root</summary><code id="legal"></code></details>
+  </section>
+</div>
+</main>
+<script id="payload" type="application/json">/*DATA*/</script>
+<script>
+const cases = JSON.parse(document.getElementById("payload").textContent).ablation.positions;
+const el = id => document.getElementById(id);
+const pieces = {K:"♔",Q:"♕",R:"♖",B:"♗",N:"♘",P:"♙",k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"};
+const modeNames = {baseline:"Baseline",entropy:"Entropy",deeper_reference:"Larger budget"};
+const fmt = new Intl.NumberFormat("en");
+let ply = 0;
+const fixed = (x, digits=2) => Number(x).toFixed(digits);
+for (const name of Object.keys(cases)) el("position").add(new Option(name.replaceAll("-"," "),name));
+function board(snapshot) {
+  const cells = snapshot.board.replaceAll("/","").replace(/[1-8]/g,value => ".".repeat(Number(value)));
+  const target = el("board");
+  target.replaceChildren();
+  target.setAttribute("aria-label","Chessboard in FEN position " + snapshot.fen);
+  const changed = snapshot.last ? [snapshot.last.slice(0,2),snapshot.last.slice(2,4)] : [];
+  [...cells].forEach((piece,index) => {
+    const r = Math.floor(index/8), f = index%8;
+    const square = "abcdefgh"[f] + (8-r);
+    const attacks = snapshot.control[(7-r)*8+f];
+    const gray = el("heat").checked ? 232 - Math.min(7,attacks)*14 : (r+f)%2 ? 145 : 218;
+    const cell = document.createElement("div");
+    cell.className = "square" + (changed.includes(square) ? " last" : "");
+    cell.style.setProperty("--square","rgb(" + [gray,gray,gray].join() + ")");
+    cell.textContent = pieces[piece] || "";
+    cell.title = square + " · " + attacks + " attackers";
+    target.append(cell);
+  });
+}
+function update() {
+  const selected = cases[el("position").value];
+  const analysis = selected[el("variant").value];
+  board(analysis.frames[ply]);
+  el("fen").textContent = analysis.frames[ply].fen;
+  el("prev").disabled = ply === 0;
+  el("next").disabled = ply === analysis.frames.length-1;
+  el("step").textContent = ply + " / " + (analysis.frames.length-1);
+  el("pv").textContent = analysis.pv.join(" ") || "—";
+  el("legal").textContent = selected.legal.join(" ");
+  const rows = el("comparison");
+  rows.replaceChildren();
+  for (const [mode, label] of Object.entries(modeNames)) {
+    const result = selected[mode], row = rows.insertRow();
+    [label,result.move,Math.abs(result.score)>29000 ? "Mate" : result.score+" cp",result.depth,
+      fmt.format(result.nodes),fixed(result.entropy)+" bits"].forEach(value => row.insertCell().textContent=value);
+  }
+  const detail = el("details");
+  detail.replaceChildren();
+  for (const [label,value] of [
+    ["Nodes per second",fmt.format(Math.round(analysis.nodes/analysis.seconds))],
+    ["TT hits / probes",analysis.tt_hits+" / "+analysis.tt_probes],["Cutoffs",fmt.format(analysis.cutoffs)],
+    ["Rényi entropy",fixed(analysis.renyi2)+" bits"],["KL divergence",fixed(analysis.kl)+" bits"],
+  ]) {
+    const term=document.createElement("dt"), data=document.createElement("dd");
+    term.textContent=label; data.textContent=value; detail.append(term,data);
+  }
+}
+for(const id of ["position","variant"]) el(id).addEventListener("change",()=>{ply=0;update();});
+el("heat").addEventListener("change",update);
+el("prev").addEventListener("click",()=>{ply--;update();});
+el("next").addEventListener("click",()=>{ply++;update();});
+update();
+</script>
+</body>
+</html>

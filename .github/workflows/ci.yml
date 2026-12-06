@@ -1,0 +1,39 @@
+name: Verification
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  release:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            binary: build/caissa
+          - os: windows-2022
+            binary: build/Release/caissa.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build --config Release --parallel 2
+      - run: ctest --test-dir build -C Release --output-on-failure
+      - run: python -m pip install python-chess==1.999
+      - run: python tests/differential.py ${{ matrix.binary }}
+      - if: hashFiles('networks/caissa-pilot-v1.txt') != ''
+        run: ${{ matrix.binary }} verify-network networks/caissa-pilot-v1.txt
+  sanitizers:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=clang++ -DCAISSA_SANITIZE=ON -DCAISSA_FUZZ=ON
+      - run: cmake --build build --parallel 2
+      - run: ctest --test-dir build --output-on-failure
+      - run: |
+          mkdir -p corpus
+          printf 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1' > corpus/start
+          printf 'k7/8/8/5pP1/8/8/8/7K w - f6 0 2' > corpus/ep
+          ./build/caissa_fuzz -max_total_time=12 -max_len=120 corpus

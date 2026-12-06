@@ -1,0 +1,15 @@
+{"epoch": 1, "validation_loss": 0.6484713554382324}
+{"epoch": 2, "validation_loss": 0.27340027689933777}
+{"epoch": 3, "validation_loss": 0.18094339966773987}
+{"epoch": 4, "validation_loss": 0.1468481868505478}
+{"epoch": 5, "validation_loss": 0.13154152035713196}
+{"epoch": 6, "validation_loss": 0.12457796931266785}
+{"epoch": 7, "validation_loss": 0.11831963807344437}
+{"epoch": 8, "validation_loss": 0.11406613886356354}
+{"epoch": 9, "validation_loss": 0.11119218170642853}
+{"epoch": 10, "validation_loss": 0.10847190767526627}
+{"epoch": 11, "validation_loss": 0.10841494053602219}
+{"epoch": 12, "validation_loss": 0.1041857898235321}
+{"epoch": 13, "validation_loss": 0.1050790548324585}
+{"epoch": 14, "validation_loss": 0.10225719213485718}
+{"train_positions": 5829, "validation_positions": 1507, "validation_loss": 0.10225719213485718, "torch": "2.15.0+cpu", "seed": 2026}

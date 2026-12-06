@@ -1,22 +1,87 @@
 """Run resumable paired games between UCI configurations and save PGN."""
 import argparse
 from datetime import date
+import hashlib
 import json
 import math
 from pathlib import Path
+import queue
 import random
+import subprocess
+import threading
+import time
 
 import chess
-import chess.engine
 import chess.pgn
+
+
+class UciEngine:
+    def __init__(self, path):
+        self.path = path
+
+    def __enter__(self):
+        self.process = subprocess.Popen([str(self.path)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                        text=True, bufsize=1)
+        self.lines = queue.Queue()
+        threading.Thread(target=self.read, daemon=True).start()
+        try:
+            self.send("uci")
+            self.expect("uciok")
+        except Exception:
+            self.__exit__()
+            raise
+        return self
+
+    def read(self):
+        for line in self.process.stdout:
+            self.lines.put(line.strip())
+        self.lines.put(None)
+
+    def send(self, command):
+        self.process.stdin.write(command + "\n")
+        self.process.stdin.flush()
+
+    def expect(self, prefix, timeout=5.0):
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            try:
+                line = self.lines.get(timeout=max(0.001,deadline-time.monotonic()))
+            except queue.Empty:
+                break
+            if line is None:
+                raise RuntimeError("Engine exited")
+            if line.startswith(prefix):
+                return line
+        raise TimeoutError("Engine did not send " + prefix)
+
+    def newgame(self):
+        self.send("ucinewgame")
+        self.send("isready")
+        self.expect("readyok")
+
+    def play(self, board, nodes, seconds):
+        self.send("position startpos moves " + " ".join(move.uci() for move in board.move_stack))
+        self.send("go nodes " + str(nodes) if seconds is None else "go movetime " + str(max(1,round(seconds*1000))))
+        line = self.expect("bestmove ", timeout=max(3.0,2 * (seconds or 0)))
+        return chess.Move.from_uci(line.split()[1])
+
+    def __exit__(self, *_):
+        try:
+            self.send("quit")
+            self.process.wait(timeout=2)
+        except (BrokenPipeError, OSError, subprocess.TimeoutExpired):
+            self.process.kill()
+            self.process.wait(timeout=2)
+        self.process.stdin.close()
+        self.process.stdout.close()
 
 
 def configure(engine, label, network):
     if label == "Entropy":
-        engine.configure({"Entropy":True})
+        engine.send("setoption name Entropy value true")
     elif label == "NNUE":
-        engine.configure({"EvalFile":str(network.resolve())})
-        engine.configure({"EvalMode":"NNUE"})
+        engine.send("setoption name EvalFile value " + str(network.resolve()))
+        engine.send("setoption name EvalMode value NNUE")
 
 
 def summary(rows, seed):
@@ -50,16 +115,21 @@ def main():
     if args.mode == "NNUE" and args.network is None:
         parser.error("--mode NNUE requires --network")
     args.out.mkdir(parents=True, exist_ok=True)
+    def digest(path):
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
     config = {"mode":args.mode, "nodes":args.nodes, "time":args.time,
-              "max_plies":args.max_plies, "seed":args.seed}
+              "max_plies":args.max_plies, "seed":args.seed,
+              "baseline_sha256":digest(args.engine),
+              "candidate_sha256":digest(args.opponent or args.engine),
+              "network_sha256":digest(args.network) if args.network else None}
     metadata = args.out / "config.json"
     if metadata.exists() and json.loads(metadata.read_text()) != config:
         raise ValueError("Existing experiment has a different configuration")
     metadata.write_text(json.dumps(config,indent=2),encoding="utf-8")
     rng = random.Random(args.seed)
     reports = []
-    with chess.engine.SimpleEngine.popen_uci(str(args.engine.resolve())) as base, \
-            chess.engine.SimpleEngine.popen_uci(str((args.opponent or args.engine).resolve())) as candidate:
+    with UciEngine(args.engine.resolve()) as base, UciEngine((args.opponent or args.engine).resolve()) as candidate:
         configure(candidate,args.mode,args.network)
         for pair in range(args.pairs):
             opening = chess.Board()
@@ -71,6 +141,8 @@ def main():
                 if record.exists():
                     reports.append(json.loads(record.read_text()))
                     continue
+                base.newgame()
+                candidate.newgame()
                 board = opening.copy()
                 game = chess.pgn.Game()
                 game.headers.update({"Event":"CAISSA paired pilot", "Date":date.today().strftime("%Y.%m.%d"),
@@ -85,12 +157,11 @@ def main():
                         break
                     use_candidate = board.turn == candidate_white
                     engine = candidate if use_candidate else base
-                    limit = chess.engine.Limit(time=args.time) if args.time else chess.engine.Limit(nodes=args.nodes)
                     try:
-                        action = engine.play(board,limit,game=game).move
+                        action = engine.play(board,args.nodes,args.time)
                         if action not in board.legal_moves:
                             raise ValueError("Illegal or missing best move")
-                    except (chess.engine.EngineError,TimeoutError,ValueError) as error:
+                    except (RuntimeError,TimeoutError,ValueError,OSError) as error:
                         forfeit = {"candidate":use_candidate,"error":str(error)}
                         break
                     board.push(action)

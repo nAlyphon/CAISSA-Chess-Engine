@@ -53,12 +53,12 @@ To try the trained pilot network, set EvalFile to the full path of networks/cais
 build/caissa perft 5
 build/caissa bench 4
 python research/run.py build/caissa reports/measurements.json
-python research/match.py build/caissa runs/entropy --mode Entropy --nodes 500 --pairs 4 --max-plies 110
-python research/match.py build/caissa runs/neural --mode NNUE --network networks/caissa-pilot-v1.txt --nodes 500 --pairs 4 --max-plies 110
-python research/dashboard.py reports/measurements.json dashboard/index.html
+python research/match.py build/caissa runs/entropy --mode Entropy --nodes 3000 --pairs 4 --max-plies 110
+python research/match.py build/caissa runs/neural --mode NNUE --network networks/caissa-pilot-v1.txt --nodes 3000 --pairs 4 --max-plies 110
+python research/dashboard.py reports/measurements.json docs/index.html
 ```
 
-The [measurements](reports/measurements.json) record hardware, compiler, perft and search timings, equal-node comparisons, and transposition statistics. The [research notes](docs/research.md) explain the recorded experiments and limitations. Download and open the [standalone dashboard](dashboard/index.html) to replay actual principal variations and inspect square control and search statistics. The [paper](paper/caissa.tex) provides the mathematical and experimental context.
+The [measurements](reports/measurements.json) record hardware, compiler, perft and search timings, equal-node comparisons, and transposition statistics. The [results summary](reports/RESULTS.md) links to the match records. Open the [live dashboard](https://nalyphon.github.io/CAISSA-Chess-Engine/) or download its [standalone HTML](docs/index.html) to replay actual principal variations and inspect square control and search statistics. The [paper PDF](paper/caissa.pdf) and [LaTeX source](paper/caissa.tex) give the mathematical and experimental context. See the [research notes](docs/research.md) for limitations.
 
 ## Train the pilot network
 

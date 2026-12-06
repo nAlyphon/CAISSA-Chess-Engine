@@ -1,0 +1,158 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.93in]{geometry}
+\usepackage{amsmath,booktabs}
+\usepackage[hidelinks]{hyperref}
+\title{Information-Theoretic Search and Neural Evaluation in Computational Chess:\\
+A Study of Adaptive Decision-Making Under Resource Constraints}
+\author{CAISSA Research Project}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+CAISSA is an independent C++20 chess engine for controlled search experiments.
+We verify legal move generation against six published perft fixtures and an
+independently implemented move generator. We train a small quantized
+incremental evaluation network and compare an entropy-adaptive aspiration
+policy against conventional search under equal node budgets. In this pilot
+the adaptive policy does not improve agreement with a larger search.
+\end{abstract}
+
+\section{Introduction and prior work}
+Chess combines deterministic, alternating, zero-sum play with a large search
+space. Its practical evaluation depends on forward search, state reuse,
+and learned or handcrafted approximations at the horizon. Alpha-beta
+analysis dates to foundational work by Knuth and Moore \cite{knuth}.
+Shannon's entropy gives a way to summarize a normalized score distribution
+\cite{shannon}. Nasu described efficiently updatable neural evaluation for
+computer shogi \cite{nasu}. The contribution of this project is an
+independent implementation and a reproducible pilot, with no claim of
+algorithmic novelty or competitive rating.
+
+\section{Position state and minimax}
+The state includes piece placement, the active side, castling rights,
+en-passant availability, move counters, and the known reversible history.
+Under the FIDE rules \cite{fide}, automatic draws are distinct from claims,
+and checkmate takes precedence over the seventy-five-move rule. The engine
+represents twelve piece sets as 64-bit masks, alongside occupancies and a
+mailbox. Sliding attacks use deterministic collision-checked magic
+multipliers with a portable occupancy-index fallback. A 16-bit move and
+an undo record describe reversible transitions. Updates to a Zobrist key
+reflect only legally available en-passant captures.
+
+Negamax satisfies \(V(s,d)=\max_{m\in\mathcal L(s)}[-V(T(s,m),d-1)]\).
+Alpha-beta maintains a window over possible values and skips subtrees
+whose bounds cannot affect the current decision. Principal variation search
+probes later moves with a narrow window and re-searches them when required.
+Quiescence extends tactical leaves and searches all evasions while in
+check. Mate-distance scores favor faster wins and slower losses.
+Transposition entries hold four candidates per bucket, with a context
+key, depth, bound, move and generation. Move ordering uses the stored
+move, capture scoring, killers and bounded history. The context includes
+reversible history to limit draw-related aliasing.
+
+\section{Classical and neural evaluation}
+The classical evaluator interpolates placement terms using remaining
+non-pawn material. It also measures material, mobility, central influence,
+rook files, bishop pair, pawn structure, king shield and tempo.
+The experimental neural model has 5,120 sparse king-bucket features per
+perspective and a shared 24-unit clipped hidden layer. Its integer
+accumulators satisfy \(a'=a-\sum w_{\rm removed}+\sum w_{\rm added}\).
+The relevant perspective is refreshed when its king crosses a bucket
+boundary. The exported scalar evaluation reads the moving side first.
+
+Training used 160 self-generated games, a handcrafted teacher,
+and game outcomes for finished games. Exact duplicates across the
+game-based train/validation split were excluded. There were 5,829
+training positions and 1,507 validation positions. The best
+held-out smooth-L1 loss was 0.10226 in normalized units over 14 CPU
+epochs. The integer export passed 11,500 comparisons between
+incrementally updated and rebuilt feature accumulators.
+
+\section{Decision uncertainty and ablation}
+For comparable completed root scores \(v_i\), we define
+\[
+p_i(T)=\frac{\exp((v_i-\max_j v_j)/T)}
+ {\sum_k\exp((v_k-\max_j v_j)/T)},\qquad
+H(p)=-\sum_i p_i\log_2p_i.
+\]
+The default temperature is 80 centipawns. The implementation floors the
+logits to prevent zero mass in numerical KL comparisons. Forced mate
+scores sit far outside static evaluations and dominate the distribution
+in the corresponding direction. These probabilities express score
+dispersion. They were not calibrated as win probabilities. We log
+\(H_2(p)=-\log_2\sum_i p_i^2\) and adjacent root distributions'
+\(D_{\rm KL}(p\Vert q)=\sum_i p_i\log_2(p_i/q_i)\) after aligning move IDs.
+
+The experimental toggle increases the next root aspiration half-width
+from 32 centipawns by \(\lfloor13H(p)\rfloor\). For clock searches it also
+scales the soft deadline by \(0.8+0.4H(p)/\log_2(\max(2,|\mathcal L(s)|))\);
+the hard deadline remains fixed. Eight positions were run at a budget of
+18,000 nodes, using a six-times-larger baseline as an agreement reference.
+We observed zero discordant agreements in either direction
+(exact paired \(p=1.00\)). This small ablation shows no detectable advantage.
+The larger search provides a comparison point, with no guarantee of optimal
+play. The fixed-node test does not isolate the clock policy.
+
+\section{Verification and performance}
+The move generator matched six reference perft fixtures, including
+Kiwipete, and matched independent python-chess legal move sets on 2,304
+sampled positions. Rule tests cover promotion, legality of en-passant
+captures, checks, draws, round trips and incremental hashing. UCI tests
+cover interruption, node limits and clock commands. Reported speed is
+for one search worker on Windows using an AMD Ryzen 7 7735HS and an x64
+MSVC 19.51 Release build. Each row is the median of three fresh-process
+runs. Attack table initialization is outside perft timing.
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Workload & Nodes & Nodes/s\\
+\midrule
+Initial position, perft 5 & 4,865,609 & 16.20 million\\
+Kiwipete, perft 4 & 4,085,603 & 18.90 million\\
+Initial position, search 4 & 16,047 & 451,090\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Tournament design and limitations}
+The paired driver replays four seeded openings with color reversal.
+Move choices are made under identical limits and validated before the
+driver records them in PGN. Each configuration played eight games
+against the classical evaluator at 3,000 nodes per move. NNUE scored
+two wins, four draws and two losses, with three draws adjudicated
+at the move cap. Entropy mode scored one win, six draws and one loss,
+with one adjudicated draw. Both scored 50 percent. The paired
+bootstrap score interval for NNUE was [31.25, 68.75] percent.
+Every entropy opening pair averaged 50 percent, so its empirical
+bootstrap collapsed to a point. This is a sample property of four
+opening pairs and provides weak information about the true effect.
+An internal pilot cannot establish an external rating.
+Further work should choose alternative hypotheses and error rates in
+advance before applying a sequential test \cite{wald}.
+
+The evaluation network inherits limitations of its handcrafted teacher
+and uses a small training set. Full analysis of late-move heuristics,
+shared-table scaling, calibrated policy probabilities, larger tournaments,
+and live WebAssembly analysis are outstanding. Search statistics and
+legal principal variations are available in the offline dashboard.
+
+\section{Conclusion}
+The implementation provides a verified baseline for reproducible
+experiments. Neither the limited matched-node comparison nor the pilot
+training loss establishes an improvement in playing strength.
+
+\begin{thebibliography}{9}
+\bibitem{fide} FIDE. \href{https://handbook.fide.com/chapter/e012023}{Laws of Chess}. Effective January 2023.
+\bibitem{knuth} D. E. Knuth and R. W. Moore. An analysis of alpha-beta pruning.
+\emph{Artificial Intelligence}, 6(4):293--326, 1975.
+\href{https://doi.org/10.1016/0004-3702(75)90019-3}{doi:10.1016/0004-3702(75)90019-3}.
+\bibitem{shannon} C. E. Shannon. A mathematical theory of communication.
+\emph{Bell System Technical Journal}, 27:379--423 and 623--656, 1948.
+\bibitem{nasu} Y. Nasu. Efficiently updatable neural-network-based evaluation functions
+for computer shogi. \href{https://www.apply.computer-shogi.org/wcsc28/appeal/appeal_180501.pdf}{WCSC28 participant report}, 2018.
+\bibitem{wald} A. Wald. Sequential tests of statistical hypotheses.
+\emph{Annals of Mathematical Statistics}, 16(2):117--186, 1945.
+\end{thebibliography}
+\end{document}

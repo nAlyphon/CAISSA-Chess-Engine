@@ -1,0 +1,73 @@
+{
+  "config": {
+    "mode": "Entropy",
+    "nodes": 3000,
+    "time": null,
+    "max_plies": 110,
+    "seed": 771,
+    "baseline_sha256": "2bf23c23ea2dd6c022eab57106a2d74589bf33cf42150a0e62d0047d9986f0e8",
+    "candidate_sha256": "2bf23c23ea2dd6c022eab57106a2d74589bf33cf42150a0e62d0047d9986f0e8",
+    "network_sha256": null
+  },
+  "games": 8,
+  "wins": 1,
+  "draws": 6,
+  "losses": 1,
+  "capped": 1,
+  "score": 0.5,
+  "paired_bootstrap_95": [
+    0.5,
+    0.5
+  ],
+  "elo_difference": 0.0,
+  "game_details": [
+    {
+      "score": 0,
+      "capped": false,
+      "forfeit": null,
+      "plies": 84
+    },
+    {
+      "score": 1,
+      "capped": false,
+      "forfeit": null,
+      "plies": 84
+    },
+    {
+      "score": 0.5,
+      "capped": false,
+      "forfeit": null,
+      "plies": 89
+    },
+    {
+      "score": 0.5,
+      "capped": false,
+      "forfeit": null,
+      "plies": 89
+    },
+    {
+      "score": 0.5,
+      "capped": false,
+      "forfeit": null,
+      "plies": 88
+    },
+    {
+      "score": 0.5,
+      "capped": true,
+      "forfeit": null,
+      "plies": 114
+    },
+    {
+      "score": 0.5,
+      "capped": false,
+      "forfeit": null,
+      "plies": 86
+    },
+    {
+      "score": 0.5,
+      "capped": false,
+      "forfeit": null,
+      "plies": 66
+    }
+  ]
+}

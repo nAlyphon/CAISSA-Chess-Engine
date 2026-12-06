@@ -7,10 +7,10 @@ import chess
 
 
 def frame(board, last=None):
-    attacks = [[sum(len(board.attackers(color,square)) for color in [chess.WHITE,chess.BLACK])]
+    attacks = [sum(len(board.attackers(color,square)) for color in (chess.WHITE,chess.BLACK))
                for square in chess.SQUARES]
     return {"board":board.board_fen(),"last":last,"fen":board.fen(),
-            "control":[value[0] for value in attacks]}
+            "control":attacks}
 
 
 def generate(report_path, output):

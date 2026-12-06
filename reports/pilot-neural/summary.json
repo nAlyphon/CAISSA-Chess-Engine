@@ -1,0 +1,73 @@
+{
+  "config": {
+    "mode": "NNUE",
+    "nodes": 3000,
+    "time": null,
+    "max_plies": 110,
+    "seed": 771,
+    "baseline_sha256": "2bf23c23ea2dd6c022eab57106a2d74589bf33cf42150a0e62d0047d9986f0e8",
+    "candidate_sha256": "2bf23c23ea2dd6c022eab57106a2d74589bf33cf42150a0e62d0047d9986f0e8",
+    "network_sha256": "1948afb9cf7f3bed4d4fe81c89fdf5069449ce62f38f6e6653d15216c4f71356"
+  },
+  "games": 8,
+  "wins": 2,
+  "draws": 4,
+  "losses": 2,
+  "capped": 3,
+  "score": 0.5,
+  "paired_bootstrap_95": [
+    0.3125,
+    0.6875
+  ],
+  "elo_difference": 0.0,
+  "game_details": [
+    {
+      "score": 0,
+      "capped": false,
+      "forfeit": null,
+      "plies": 26
+    },
+    {
+      "score": 0.5,
+      "capped": true,
+      "forfeit": null,
+      "plies": 114
+    },
+    {
+      "score": 1,
+      "capped": false,
+      "forfeit": null,
+      "plies": 111
+    },
+    {
+      "score": 0,
+      "capped": false,
+      "forfeit": null,
+      "plies": 71
+    },
+    {
+      "score": 0.5,
+      "capped": true,
+      "forfeit": null,
+      "plies": 114
+    },
+    {
+      "score": 0.5,
+      "capped": true,
+      "forfeit": null,
+      "plies": 114
+    },
+    {
+      "score": 1,
+      "capped": false,
+      "forfeit": null,
+      "plies": 107
+    },
+    {
+      "score": 0.5,
+      "capped": false,
+      "forfeit": null,
+      "plies": 69
+    }
+  ]
+}
